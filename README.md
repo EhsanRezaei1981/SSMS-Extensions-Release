@@ -16,12 +16,13 @@ It started as a formatter and is no longer only that. Under one **Jarvis** menu:
 | **Export** | the results grid to a real `.xlsx` or to pipe delimited CSV, split into files you can actually open |
 | **Map** | geometry and geography columns drawn on a real map, a layer per column, with address search |
 | **F12** | the definition of the procedure under the caret, open and ready to change |
+| **Alt+F12** | the same definition in a panel over the editor, to read and copy without opening a window |
 
 Built and verified against **SSMS 22.6.0** (shell 18.x, .NET Framework 4.7.2, x64).
 
 ## Download and install
 
-**Latest release: 2026.1021.1.2**
+**Latest release: 2026.1218.1.1**
 
 ### ⬇ [Download Jarvis for SSMS](https://github.com/EhsanRezaei1981/SSMS-Extensions-Release/releases/latest/download/Jarvis.SSMSExtension-latest.vsix)
 
@@ -29,7 +30,7 @@ Built and verified against **SSMS 22.6.0** (shell 18.x, .NET Framework 4.7.2, x6
 is the whole install — SSMS's own installer does it, and there is nothing to extract.
 
 That link always gives you the newest release, so it is safe to bookmark or pass on. This one is
-2026.1021.1.2 — [or pick a specific version](https://github.com/EhsanRezaei1981/SSMS-Extensions-Release/releases/download/v2026.1021.1.2/Jarvis.SSMSExtension-2026.1021.1.2.vsix).
+2026.1218.1.1 — [or pick a specific version](https://github.com/EhsanRezaei1981/SSMS-Extensions-Release/releases/download/v2026.1218.1.1/Jarvis.SSMSExtension-2026.1218.1.1.vsix).
 
 SSMS has to be closed: a running instance holds the extension registry open and the install
 fails with nothing installed.
@@ -37,7 +38,7 @@ fails with nothing installed.
 ### If you would rather use a script
 
 Every release also carries a
-[zip of the extension and the install scripts](https://github.com/EhsanRezaei1981/SSMS-Extensions-Release/releases/download/v2026.1021.1.2/Jarvis.SSMSExtension-2026.1021.1.2.zip).
+[zip of the extension and the install scripts](https://github.com/EhsanRezaei1981/SSMS-Extensions-Release/releases/download/v2026.1218.1.1/Jarvis.SSMSExtension-2026.1218.1.1.zip).
 Extract it, close SSMS, and run `.\install.ps1` from the extracted folder.
 
 It does more than double clicking does: it checks SSMS is closed and says which process is
@@ -97,6 +98,7 @@ Jarvis
 │     ├── Show Completion List       Ctrl+K, Ctrl+Space
 │     ├── Use Jarvis IntelliSense     on/off — turns SSMS IntelliSense off
 │     ├── Go To Definition           F12
+│     ├── Peek Definition            Alt+F12
 │     └── Refresh Metadata          Ctrl+K, Ctrl+R
 ├── History ▸
 │     ├── Query History...          Ctrl+K, Ctrl+Q
@@ -119,10 +121,12 @@ Jarvis
 └── Uninstall Jarvis...
 ```
 
-The same commands are on the **editor right click menu** under a Jarvis sub menu, and on a
-dockable **Jarvis** toolbar. Settings are in **Tools ▸ Options ▸ Jarvis**.
+The same commands are on the **editor right click menu** under a Jarvis sub menu — Go To
+Definition and Peek Definition included, under the formatting commands — and on a dockable
+**Jarvis** toolbar. Settings are in **Tools ▸ Options ▸ Jarvis**.
 
-Every shortcut is a **Ctrl+K** chord, because that is where the first ones went and a second
+Apart from **F12** and **Alt+F12**, which mean go to and peek at a definition everywhere else,
+every shortcut is a **Ctrl+K** chord, because that is where the first ones went and a second
 prefix is one more thing to remember. The letters miss the standard editor chords rather than
 being perfectly mnemonic — `Ctrl+K, Ctrl+C` is comment selection, `Ctrl+K, Ctrl+U` uncomment,
 and `Ctrl+K` with **K**, **N**, **P**, **W** or **H** belongs to bookmarks and the task list.
@@ -132,9 +136,9 @@ Taking one of those would break a key you use all day to gain one you use occasi
 applies defaults while it builds its keyboard map — so on a machine that has already run SSMS,
 shortcuts added by a newer version are ignored in silence: the command sits in **Tools ▸ Options ▸
 Environment ▸ Keyboard** with nothing beside it. Jarvis assigns them itself on the first start of
-each version, and writes what it set to the output pane. **A command that already has a shortcut
-is left alone**, so one you chose yourself is never overwritten, and one you deliberately removed
-stays removed.
+each version, and again whenever a build adds a shortcut, and writes what it set to the output
+pane. **A command that already has a shortcut is left alone**, so one you chose yourself is never
+overwritten. One you deliberately removed stays removed until that next pass, which puts it back.
 
 Five things have **no** shortcut on purpose: the six style profiles and the four toggles, which
 you set once rather than invoke; About, Licence and Check for Updates, which nobody reaches for
@@ -353,9 +357,17 @@ separated column list to paste into a `SELECT`; **Copy rows** gives the whole gr
 so it lands in a spreadsheet as columns. With nothing selected, both copy everything. Escape
 closes it, as does clicking elsewhere or typing.
 
+A **view, procedure or function** also gets a **Definition** button, which swaps the panel for
+the object's source — the panel **Alt+F12** opens, [described below](#altf12-shows-it-without-opening-a-window).
+A procedure with no parameters, which used to show no panel at all, now gets one for the sake of
+that button.
+
 It reads the catalogue Jarvis already holds, so it never asks the server and never delays
 anything: hovering a name in a database that has not been read yet simply shows nothing rather
-than starting a query.
+than starting a query. The Definition button is the one thing on it that reaches the server,
+and only when it is pressed. A name is described from the database it is in — the one a three
+part name gives, or the one a `USE` above it has switched to — not just the one the window is
+connected to.
 
 Turn it off under **Tools ▸ Options ▸ Jarvis ▸ IntelliSense ▸ Describe a name when I hover on it**.
 
@@ -578,6 +590,20 @@ cannot race SSMS's own list. `Ctrl+Space`, which is SSMS's, is left alone either
 `TMGR.Tb_JobRequest`. Matching is forgiving — a prefix (`Tb_Job`), a word inside the name
 (`Request`), or just the letters in order (`jbrq`) all find it.
 
+**`dbo.` can be left off.** If your house style writes `Orders` rather than `dbo.Orders`, turn
+off **Tools ▸ Options ▸ Jarvis ▸ IntelliSense ▸ Write dbo. in front of names**. The list then
+shows and inserts `Orders` — the grey `dbo` beside it still says where it lives — and Tab stops
+writing `dbo.` in front of a bare name. Every other schema is still written, and so is `dbo.`
+in the three places where leaving it off would change what the statement means:
+
+- a **scalar function** — SQL Server only calls one by its two part name, so it stays `dbo.fnTotal(...)`
+- a name beginning **`sp_`** — written bare, it is looked for among the system procedures first
+- a name **another schema also holds**, such as `dbo.Regions` beside `Sales.Regions` — written
+  bare, it would mean whichever one the login's default schema picks
+
+It is on by default. A team can set it in its `.jarvis-sqlformat` file with
+`WriteDboSchema = false`.
+
 ### Choosing a procedure writes the call
 
 The catalogue knows a routine's parameters, their order and their types, which is exactly the
@@ -620,6 +646,10 @@ answers: the first is safe to write a call for, the second is not.
 Put the caret on a procedure, function, view or trigger and press **F12**. Jarvis reads the
 source with `OBJECT_DEFINITION` and opens it in a new query window on your connection, ready to
 change. It is a script rather than a live object, so nothing is altered until you execute it.
+To read it without opening a window, press **Alt+F12** instead — [see below](#altf12-shows-it-without-opening-a-window).
+
+The source is read in the background, so a slow server never freezes SSMS while it answers; the
+status bar says what is being looked up, and where.
 
 **It opens as `ALTER`, not `CREATE`.** SQL Server keeps what was originally typed, so a definition
 always comes back beginning `CREATE` — and running it straight back fails with *"There is already
@@ -631,16 +661,71 @@ definition does not come back with one shouted word in it. Turn it off under **T
 Jarvis ▸ General ▸ Open definitions as ALTER** to see the definition exactly as the server
 stores it.
 
-The name is read as written: bracketed names with spaces, three part `Db.Schema.Object` names,
-and the caret at either end of the word all work.
+The name is read as written: bracketed names with spaces, `Db.Schema.Object` and `Db..Object`
+names, and the caret at either end of the word all work.
+
+**It looks in the database the script means.** A three part name is looked up in the database it
+names, and any other name in the database the last `USE` above the caret has switched to — so
+`EXEC Reporting.dbo.usp_Totals` opens the procedure in `Reporting`, not a same named one in the
+database the window happens to be connected to. When that is not the window's own database, the
+script opens with `USE [Reporting];` and `GO` at the top, so running it changes the copy it came
+from. A four part name, on a linked server, is declined.
+
+**It will not open on the wrong server.** The new query window takes its connection from the
+window in front, so if you switch to a window on another server while the definition is being
+read, it is not opened, and the status bar says so — an `ALTER` read from one server and run on
+another is a mistake waiting to happen.
 
 SSMS binds nothing to F12 in a query window, so Jarvis registers the key itself rather than
 borrowing a command that is never dispatched. It is also on **Jarvis ▸ IntelliSense ▸ Go To
-Definition**.
+Definition**, and on the editor's right click menu under **Jarvis**.
 
 It **declines rather than guessing**, and says why on the status bar: nothing under the caret, no
 such object in this database, or a definition that cannot be read because it is encrypted or your
 login lacks permission.
+
+### Alt+F12 shows it without opening a window
+
+Often you only want to check what a procedure does with a parameter, not change it, and a new
+tab to open, read and close again is a long way round for that. **Alt+F12** — or the
+**Definition** button on the [hover panel](#hover-to-see-what-something-is) — shows the source
+in a panel over the editor, just below the name:
+
+```
+ EXEC dbo.usp_PlaceOrder @CustomerId = 7
+        ┌──────────────────────────────────────────────────────────────┐
+        │ dbo.usp_PlaceOrder  —  stored procedure                      │
+        │ 18 lines, from Sales  -  select text, then Ctrl+C            │
+        ├──────────────────────────────────────────────────────────────┤
+        │ CREATE PROCEDURE dbo.usp_PlaceOrder                          │
+        │     @CustomerId int,                                         │
+        │     @Total      money = NULL                                 │
+        │ AS                                                           │
+        │ BEGIN                                                        │
+        │     SET NOCOUNT ON;                                          │
+        │     ...                                                      │
+        ├──────────────────────────────────────────────────────────────┤
+        │ [ Open in new window ] [ Copy ]                              │
+        └──────────────────────────────────────────────────────────────┘
+```
+
+The text is in the editor's own font and colours, and it scrolls and can be selected: **Ctrl+C**
+copies the selection, or all of it when nothing is selected, and **Ctrl+A** selects it all.
+**Esc** closes the panel and puts you back where you were, as does clicking anywhere else.
+**Open in new window** — or **F12** inside the panel — carries on to what F12 does: a query
+window with the definition ready to change, as `ALTER`.
+
+The panel shows exactly what the server stores, `CREATE` and all, because it is there to be read
+rather than run. It opens at once and fills in when the server answers, so a slow server costs a
+moment of *Reading it from Sales...* rather than a frozen editor. When there is nothing to show —
+no such object, or a definition that is encrypted or that your login may not read — the panel
+says why.
+
+It finds names the way F12 does: brackets, three part names and `USE` all count. Tables have no
+definition to show; hover over one for its columns instead.
+
+It is also on **Jarvis ▸ IntelliSense ▸ Peek Definition**, and on the editor's right click menu
+under **Jarvis**.
 
 ### The one-key completions
 
@@ -669,6 +754,10 @@ column lists and assignments all work on an unqualified name outside `dbo`.
 Tab on that bare name writes the schema in as well, and the presses stack: the first gives you
 `JOIN Sec.Sec_Tb_User`, the second the `ON` predicate. When two schemas hold the same table
 name, nothing is written and `Ctrl+K, Ctrl+J` says which schemas they were.
+
+With **Write dbo. in front of names** turned off, a bare name that lives in `dbo` is already
+written the way you want it, so the same Tab goes straight on to the next thing — the `ON`
+predicate after a `JOIN`, or the column list after an `INSERT INTO`.
 
 ### It refuses rather than guesses
 
@@ -1524,8 +1613,10 @@ It comes with no warranty of any kind. The full terms are in [LICENSE.txt](LICEN
 - The query history records what was sent to the server, not what came back. It does not store
   results, row counts or how long a query took. Only queries run after Jarvis loads are recorded:
   SSMS keeps no history of its own for Jarvis to read.
-- F12 and the procedure call templates read the catalogue, so they work on what Jarvis has read.
-  A procedure created since the last read is found after **Ctrl+K, Ctrl+R**.
+- The procedure call templates and the hover panel read the catalogue, so they work on what
+  Jarvis has read: a procedure created since the last read is found after **Ctrl+K, Ctrl+R**.
+  F12 and Alt+F12 ask the server each time, so they find it straight away.
+- Alt+F12 shows a definition as plain text, without the editor's syntax colours.
 - A snippet file left in the old `%APPDATA%\Jarvis SQL Formatter` folder is moved to
   `%APPDATA%\Jarvis` the first time Jarvis looks for it. The original is copied rather than
   moved, then deleted, so a file that cannot be deleted still leaves the snippets readable.

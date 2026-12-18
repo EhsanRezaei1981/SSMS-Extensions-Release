@@ -7,7 +7,58 @@ of 3 September 2026. The day is one number because a VSIX version holds exactly 
 
 ---
 
-## Unreleased
+## 2026.1218.1.1
+
+**Added**
+
+- **Peek Definition, on Alt+F12.** Asked for in a review: checking what a procedure does meant
+  opening a new query window just to read it, then closing it again. Alt+F12 now shows the
+  source of the procedure, function, view or trigger under the caret in a panel over the editor,
+  just below the name — scrollable, in the editor's own font and colours, with **Ctrl+C** copying
+  the selection (or everything), **Ctrl+A** selecting it all and **Esc** going back to the editor.
+  It shows the definition exactly as stored, `CREATE` and all, because it is for reading; **Open
+  in new window**, or F12 inside the panel, carries on to F12's window as `ALTER`. It opens at
+  once and fills in when the server answers, and says why when there is nothing to show. Also on
+  **Jarvis ▸ IntelliSense ▸ Peek Definition**, and with Go To Definition on the editor's right
+  click menu under Jarvis.
+- **A Definition button on the hover panel**, for views, procedures and functions. It opens the
+  same panel in place of the hover one, and reads from the server only when pressed — the hover
+  panel itself still asks the server nothing. A procedure with no parameters, which used to get
+  no hover panel at all, now gets one with the button on it.
+- **`dbo.` can be left unwritten.** Asked for in the same review. **Tools ▸ Options ▸ Jarvis ▸
+  IntelliSense ▸ Write dbo. in front of names**, on by default; turned off, the list shows and
+  inserts `Orders` rather than `dbo.Orders`, and Tab stops writing `dbo.` in front of a bare
+  name, going straight on to the join or the column list instead. Other schemas are still
+  written, and so is `dbo.` where leaving it off would change the meaning: a scalar function,
+  which SQL Server only calls by its two part name; an `sp_` name, which is looked for among the
+  system procedures first; and a name another schema also holds. A `.jarvis-sqlformat` file can
+  set it for a team with `WriteDboSchema = false`.
+
+**Fixed**
+
+- **F12 looks in the database the script means.** A three part name such as
+  `Reporting.dbo.usp_Totals` was looked up in whatever database the window was connected to, and
+  a `USE` above the caret was ignored altogether — so F12 opened a same named procedure from the
+  wrong database, or said there was none. Both are honoured now, as they already were by the
+  completion list. When the definition comes from a database other than the window's, the script
+  opens with `USE [Reporting];` and `GO` at the top, so running it changes the copy it came from.
+  `Reporting..usp_Totals` works too, and a four part name on a linked server is declined rather
+  than looked up locally. The hover panel finds names the same way.
+
+**Changed**
+
+- **F12 reads the definition in the background.** It used to wait on the server with the UI
+  thread, so a slow server — or a connection timeout running its full length — froze the whole
+  of SSMS until it answered. If the window in front has moved to a different server by the time
+  the answer arrives, the definition is not opened, and the status bar says so: the new query
+  window would have been connected to the wrong server.
+- **Shortcuts added between releases are assigned straight away.** The pass that assigns them
+  ran once per version, so a shortcut added by a build with the same version number was never
+  assigned. It now runs again whenever the list of shortcuts changes too.
+
+## 2026.904.1.1 to 2026.1021.1.2
+
+These releases went out without headings of their own, so their changes are listed together.
 
 **Changed**
 

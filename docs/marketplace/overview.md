@@ -18,7 +18,7 @@ connected with.
 | **Query history** | every query you run, searchable by text, server and date |
 | **Export** | the results grid to a real `.xlsx`, or pipe-delimited CSV split into files that will actually open |
 | **Map** | `Ctrl+K, Ctrl+M` draws geometry and geography columns on a real map |
-| **F12** | the definition of the procedure under the caret, open and ready to change |
+| **F12** | the definition of the procedure under the caret, open and ready to change — or **Alt+F12** to read it in a panel, without opening a window |
 
 ## The formatter cannot break your script
 

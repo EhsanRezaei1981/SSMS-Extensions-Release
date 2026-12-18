@@ -242,6 +242,26 @@ after it means the author has moved on, and rewriting the name then would be med
 The same stacking applies to an INSERT: `INSERT INTO Sec_Tb_User` then Tab gives
 `INSERT INTO Sec.Sec_Tb_User`, and Tab again writes its column list.
 
+### Leaving `dbo.` unwritten
+
+`FormatterOptions.WriteDboSchema` — **Write dbo. in front of names** in Options, or
+`WriteDboSchema = false` in a `.jarvis-sqlformat` file — is for house styles that never write
+`dbo.`. One rule decides it, `CompletionText.LeavesSchemaOff`, and both writers ask it: the list
+(`CompletionListBuilder.AddObjects`) inserts and shows the bare name, and `QualifyCompleter`
+declines, so the same Tab falls through to the join or list completer behind it.
+
+`dbo.` is still written where leaving it off would change what the statement means:
+
+| object | why the schema stays |
+|---|---|
+| a scalar function | SQL Server only calls one by its two part name |
+| a name beginning `sp_` | an unqualified `sp_` name is looked for among the system procedures first |
+| a name another schema also holds | written bare it means whichever one the login's default schema picks |
+
+Every other schema is written as before: the setting is about `dbo` alone, and `Sec_Tb_User`
+still becomes `Sec.Sec_Tb_User`. A schema the author typed is never repeated either way — after
+`dbo.` the list offers bare names whatever the setting.
+
 ### A complete word at the caret is not a half typed one
 
 `ListCompleter` turns away a word being typed, because that is when SSMS's own list is open and
